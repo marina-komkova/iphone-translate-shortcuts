@@ -1,3 +1,6 @@
+"""«Переведи ИИ»: скриншот (или текст из «Поделиться») → распознавание текста → фильтр строк → Gemini (чистый перевод);
+если Gemini не ответил — Google Переводчик. Ключ Gemini спрашивается при установке команды.
+Запуск: python3 src/perevedi_ai.py out.shortcut, затем shortcuts sign (см. build.sh)."""
 import plistlib, uuid, sys
 OBJ = "￼"
 def u(): return str(uuid.uuid4()).upper()
@@ -15,7 +18,7 @@ def act(ident, **p): return {"WFWorkflowActionIdentifier": ident, "WFWorkflowAct
 def cond(a): return {"Type": "Variable", "Variable": var(a)}
 def dictfield(items): return {"Value": {"WFDictionaryFieldValueItems": items}, "WFSerializationType": "WFDictionaryFieldValue"}
 
-C, SH, OCR, EMPTY, R, S, T, RR, CB, G1, G2, G3, N, SRC, R2, G4, MT, MC, NI, G0, F1, F2, X1, X2, CR, SPL, GL, RU, NRU, GR, LT, NLT, GN, JN, MN, KEY, PD, PJ, GR2, GE, GG, GT, EC, EM, PJF, GRF, GEF, GF = (u() for _ in range(48))
+SH, OCR, R, S, T, RR, CB, G2, G3, SRC, R2, G4, MT, MC, NI, G0, SPL, GL, RU, NRU, GR, LT, NLT, GN, JN, KEY, PD, PJ, GR2, GE, GG, GT, PJF, GRF, GEF, GF = (u() for _ in range(36))
 A = [
   # 1. Откуда берём текст: меню «Поделиться» или скриншот
   act("is.workflow.actions.count", UUID=NI, WFCountType="Characters", Input=var({"Type": "ExtensionInput"})),        # пришёл ли текст из «Поделиться»
@@ -65,7 +68,7 @@ A = [
     act("is.workflow.actions.conditional", GroupingIdentifier=GF, WFControlFlowMode=2),
     act("is.workflow.actions.getvalueforkey", UUID=GE, WFGetDictionaryValueType="Value", WFDictionaryKey="error", WFInput=var(nv("Ответ ИИ"))),
   act("is.workflow.actions.conditional", GroupingIdentifier=GG, WFControlFlowMode=0, WFCondition=100, WFInput=cond(att(GE, "Dictionary Value"))),  # Gemini не ответил → Google
-    # 2. Google Переводчик: сначала автоопределение языка
+    # 3. Запасной путь — Google Переводчик: сначала автоопределение языка
     act("is.workflow.actions.downloadurl", UUID=R, Advanced=True, WFHTTPMethod="POST", WFHTTPBodyType="Form",
         WFURL="https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=ru&dt=t&dj=1",
         WFFormValues=dictfield([{"WFItemType": 0, "WFKey": tok("q"), "WFValue": tok(OBJ, nv("Исходный текст"))}])),
@@ -80,7 +83,7 @@ A = [
           WFFormValues=dictfield([{"WFItemType": 0, "WFKey": tok("q"), "WFValue": tok(OBJ, nv("Исходный текст"))}])),
       act("is.workflow.actions.setvariable", WFVariableName="Ответ", WFInput=var(att(R2, "Contents of URL"))),
     act("is.workflow.actions.conditional", GroupingIdentifier=G4, WFControlFlowMode=2),
-    # 3. Собираем перевод из предложений
+    # собираем перевод из предложений
     act("is.workflow.actions.getvalueforkey", UUID=S, WFGetDictionaryValueType="Value", WFDictionaryKey="sentences", WFInput=var(nv("Ответ"))),
     act("is.workflow.actions.repeat.each", GroupingIdentifier=G2, WFControlFlowMode=0, WFInput=var(att(S, "Dictionary Value"))),
       act("is.workflow.actions.getvalueforkey", UUID=T, WFGetDictionaryValueType="Value", WFDictionaryKey="trans", WFInput=var(nv("Repeat Item"))),

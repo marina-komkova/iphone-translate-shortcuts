@@ -1,3 +1,5 @@
+"""«Переведи»: скриншот (или текст из «Поделиться») → распознавание текста → фильтр строк → Google Переводчик → просмотр на весь экран.
+Запуск: python3 src/perevedi.py out.shortcut, затем shortcuts sign (см. build.sh)."""
 import plistlib, uuid, sys
 OBJ = "￼"
 def u(): return str(uuid.uuid4()).upper()
@@ -15,7 +17,7 @@ def act(ident, **p): return {"WFWorkflowActionIdentifier": ident, "WFWorkflowAct
 def cond(a): return {"Type": "Variable", "Variable": var(a)}
 def dictfield(items): return {"Value": {"WFDictionaryFieldValueItems": items}, "WFSerializationType": "WFDictionaryFieldValue"}
 
-C, SH, OCR, EMPTY, R, S, T, RR, CB, G1, G2, G3, N, SRC, R2, G4, MT, MC, NI, G0, F1, F2, X1, X2, CR, SPL, GL, RU, NRU, GR, LT, NLT, GN, JN = (u() for _ in range(34))
+SH, OCR, R, S, T, RR, CB, G2, G3, SRC, R2, G4, MT, MC, NI, G0, SPL, GL, RU, NRU, GR, LT, NLT, GN, JN = (u() for _ in range(25))
 A = [
   # 1. Откуда берём текст: меню «Поделиться» или скриншот
   act("is.workflow.actions.count", UUID=NI, WFCountType="Characters", Input=var({"Type": "ExtensionInput"})),        # пришёл ли текст из «Поделиться»

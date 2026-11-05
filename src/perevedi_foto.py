@@ -1,3 +1,5 @@
+"""«Переведи фото»: камера → распознавание текста → Google Переводчик → просмотр на весь экран.
+Запуск: python3 src/perevedi_foto.py out.shortcut, затем shortcuts sign (см. build.sh)."""
 import plistlib, uuid, sys
 OBJ = "￼"
 def u(): return str(uuid.uuid4()).upper()
@@ -15,7 +17,7 @@ def act(ident, **p): return {"WFWorkflowActionIdentifier": ident, "WFWorkflowAct
 def cond(a): return {"Type": "Variable", "Variable": var(a)}
 def dictfield(items): return {"Value": {"WFDictionaryFieldValueItems": items}, "WFSerializationType": "WFDictionaryFieldValue"}
 
-PH, OCR, R, S, T, RR, CB, G2, G3, M = (u() for _ in range(10))
+PH, OCR, R, S, T, RR, CB, G2, G3 = (u() for _ in range(9))
 COPY, SEND, DONE = "📋 Скопировать", "📤 Отправить…", "Готово"
 A = [
   # 1. Фото с камеры → текст
@@ -31,7 +33,7 @@ A = [
   act("is.workflow.actions.repeat.each", GroupingIdentifier=G2, WFControlFlowMode=2, UUID=RR),
   act("is.workflow.actions.text.combine", UUID=CB, WFTextSeparator="Custom", WFTextCustomSeparator="", text=var(att(RR, "Repeat Results"))),
   act("is.workflow.actions.setvariable", WFVariableName="Перевод", WFInput=var(att(CB, "Combined Text"))),
-  # 3. Показываем перевод с кнопками
+  # 3. Показываем перевод на весь экран (кнопка «Поделиться» → скопировать / отправить)
   act("is.workflow.actions.conditional", GroupingIdentifier=G3, WFControlFlowMode=0, WFCondition=100, WFInput=cond(nv("Перевод"))),
     act("is.workflow.actions.previewdocument", WFInput=var(nv("Перевод"))),   # полноэкранный просмотр с кнопкой «Поделиться»
   act("is.workflow.actions.conditional", GroupingIdentifier=G3, WFControlFlowMode=1),
